@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Klasemen Liga 8 Tim (Setengah Kompetisi)</title>
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --secondary: #2563eb;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #1e293b;
+            --border: #cbd5e1;
+        }
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background: var(--bg); color: var(--text); margin: 0; padding: 15px; }
+        .container { max-width: 1100px; margin: auto; }
+        header { text-align: center; margin-bottom: 20px; }
+        h1 { color: var(--primary); margin: 0 0 5px 0; font-size: 1.6rem; }
+        p { margin: 0; color: #64748b; font-size: 0.9rem; }
+
+        .grid { display: grid; grid-template-columns: 1fr; gap: 20px; }
+        @media (min-width: 900px) {
+            .grid { grid-template-columns: 1.1fr 0.9fr; align-items: start; }
+        }
+
+        .card { background: var(--card); border-radius: 10px; padding: 15px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+        .card h2 { margin-top: 0; font-size: 1.2rem; color: var(--primary); border-bottom: 2px solid var(--bg); padding-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+        th, td { padding: 8px 6px; text-align: center; border-bottom: 1px solid var(--border); }
+        th { background: var(--primary); color: white; font-weight: 600; }
+        td.team-name { text-align: left; font-weight: 600; }
+        tr:nth-child(even) { background: #f8fafc; }
+        tr:first-child td { background: #fef9c3; }
+        .poin { font-weight: bold; color: var(--primary); font-size: 1rem; }
+
+        .teams-edit { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 15px; }
+        .teams-edit input { width: 100%; padding: 6px 8px; border: 1px solid var(--border); border-radius: 5px; font-size: 0.85rem; }
+
+        .round-title { background: #e2e8f0; padding: 6px 10px; font-weight: bold; border-radius: 5px; margin: 12px 0 8px 0; font-size: 0.9rem; }
+        .match-row { display: grid; grid-template-columns: 1fr 45px 20px 45px 1fr; align-items: center; gap: 5px; padding: 6px 0; border-bottom: 1px dashed var(--border); font-size: 0.88rem; }
+        .match-row:last-child { border-bottom: none; }
+        .home { text-align: right; font-weight: 500; }
+        .away { text-align: left; font-weight: 500; }
+        .vs { text-align: center; color: #94a3b8; font-weight: bold; }
+        .score-input { width: 100%; text-align: center; padding: 5px 2px; border: 1px solid var(--border); border-radius: 5px; font-weight: bold; font-size: 0.95rem; }
+        .score-input:focus { outline: none; border-color: var(--secondary); background: #eff6ff; }
+
+        .btn-reset { background: #ef4444; color: white; border: none; padding: 6px 12px; border-radius: 5px; cursor: pointer; font-size: 0.8rem; }
+        .btn-reset:hover { background: #dc2626; }
+    </style>
+</head>
+
+
+
+
+
+
+
+
+
+
+
+<body>
+
+<div class="container">
+    <header>
+        <h1>🏆 Klasemen Liga Sepak Bola (8 Tim)</h1>
+        <p>Sistem Setengah Kompetisi (28 Pertandingan) • Update Otomatis</p>
+    </header>
+
+    <div class="grid">
+        <div>
+            <div class="card" style="margin-bottom: 20px;">
+                <h2>
+                    <span>📊 Klasemen Sementara</span>
+                    <button class="btn-reset" onclick="resetData()">Reset Semua</button>
+                </h2>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Pos</th>
+                                <th style="text-align:left;">Tim</th>
+                                <th title="Main">M</th>
+                                <th title="Menang">M</th>
+                                <th title="Seri">S</th>
+                                <th title="Kalah">K</th>
+                                <th title="Gol Memasukkan">GM</th>
+                                <th title="Gol Kemasukan">GK</th>
+                                <th title="Selisih Gol">SG</th>
+                                <th>Poin</th>
+                            </tr>
+                        </thead>
+                        <tbody id="standings-body"></tbody>
+                    </table>
+                </div>
+                <p style="margin-top:10px; font-size:0.78rem;">*Urutan klasemen: Poin → Selisih Gol (SG) → Gol Memasukkan (GM).</p>
+            </div>
+
+            <div class="card">
+                <h2>✏️ Ubah Nama Tim</h2>
+                <div class="teams-edit" id="teams-container"></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>⚽ Input Hasil Pertandingan</h2>
+            <div id="matches-container"></div>
+        </div>
+    </div>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+<script>
+    const DEFAULT_TEAMS = [
+        "Garuda FC", "Elang United", "Macan Kemayoran", "Maung Bandung",
+        "Bajul Ijo", "Singa Edan", "Juku Eja", "Mutiara Hitam"
+    ];
+
+    let teams = JSON.parse(localStorage.getItem('liga8_teams')) || [...DEFAULT_TEAMS];
+    let scores = JSON.parse(localStorage.getItem('liga8_scores')) || {};
+
+    function generateSchedule() {
+        const schedule = [];
+        const indices =;
+        const totalRounds = 7;
+
+        for (let round = 0; round < totalRounds; round++) {
+            const matches = [];
+            for (let i = 0; i < 4; i++) {
+                const home = indices[i];
+                const away = indices[7 - i];
+                if (round % 2 === 0) {
+                    matches.push({ id: `r${round}_m${i}`, home, away });
+                } else {
+                    matches.push({ id: `r${round}_m${i}`, home: away, away: home });
+                }
+            }
+            schedule.push({ round: round + 1, matches });
+            indices.splice(1, 0, indices.pop());
+        }
+        return schedule;
+    }
+
+    const schedule = generateSchedule();
+
+    function renderTeamsInput() {
+        const container = document.getElementById('teams-container');
+        container.innerHTML = teams.map((name, idx) => `
+            <input type="text" value="${name}" placeholder="Nama Tim ${idx + 1}" 
+                   oninput="updateTeamName(${idx}, this.value)">
+        `).join('');
+    }
+
+    function updateTeamName(index, newName) {
+        teams[index] = newName.trim() || `Tim ${index + 1}`;
+        localStorage.setItem('liga8_teams', JSON.stringify(teams));
+        renderMatches();
+        calculateStandings();
+    }
+
+    function renderMatches() {
+        const container = document.getElementById('matches-container');
+        container.innerHTML = schedule.map(r => `
+            <div class="round-title">Pekan ${r.round}</div>
+            ${r.matches.map(m => {
+                const s = scores[m.id] || { home: '', away: '' };
+                return `
+                <div class="match-row">
+                    <div class="home">${teams[m.home]}</div>
+                    <input type="number" min="0" class="score-input" value="${s.home}" 
+                           oninput="updateScore('${m.id}', 'home', this.value)">
+                    <div class="vs">-</div>
+                    <input type="number" min="0" class="score-input" value="${s.away}" 
+                           oninput="updateScore('${m.id}', 'away', this.value)">
+                    <div class="away">${teams[m.away]}</div>
+                </div>`;
+            }).join('')}
+        `).join('');
+    }
+
+    function updateScore(matchId, side, value) {
+        if (!scores[matchId]) scores[matchId] = { home: '', away: '' };
+        scores[matchId][side] = value === '' ? '' : parseInt(value);
+        localStorage.setItem('liga8_scores', JSON.stringify(scores));
+        calculateStandings();
+    }
+
+
+
+
+
+
+
+
+
+
+
+    function calculateStandings() {
+        const stats = teams.map((name, idx) => ({
+            id: idx, name, p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, gd: 0, pts: 0
+        }));
+
+        schedule.forEach(r => {
+            r.matches.forEach(m => {
+                const s = scores[m.id];
+                if (s && s.home !== '' && s.away !== '' && !isNaN(s.home) && !isNaN(s.away)) {
+                    const homeTeam = stats[m.home];
+                    const awayTeam = stats[m.away];
+
+                    homeTeam.p += 1;
+                    awayTeam.p += 1;
+                    homeTeam.gf += s.home;
+                    homeTeam.ga += s.away;
+                    awayTeam.gf += s.away;
+                    awayTeam.ga += s.home;
+
+                    if (s.home > s.away) {
+                        homeTeam.w += 1;
+                        homeTeam.pts += 3;
+                        awayTeam.l += 1;
+                    } else if (s.home < s.away) {
+                        awayTeam.w += 1;
+                        awayTeam.pts += 3;
+                        homeTeam.l += 1;
+                    } else {
+                        homeTeam.d += 1;
+                        awayTeam.d += 1;
+                        homeTeam.pts += 1;
+                        awayTeam.pts += 1;
+                    }
+                }
+            });
+        });
+
+        stats.forEach(t => t.gd = t.gf - t.ga);
+        stats.sort((a, b) => {
+            if (b.pts !== a.pts) return b.pts - a.pts;
+            if (b.gd !== a.gd) return b.gd - a.gd;
+            if (b.gf !== a.gf) return b.gf - a.gf;
+            return a.name.localeCompare(b.name);
+        });
+
+        const tbody = document.getElementById('standings-body');
+        tbody.innerHTML = stats.map((t, idx) => `
+            <tr>
+                <td><strong>${idx + 1}</strong></td>
+                <td class="team-name">${t.name}</td>
+                <td>${t.p}</td>
+                <td>${t.w}</td>
+                <td>${t.d}</td>
+                <td>${t.l}</td>
+                <td>${t.gf}</td>
+                <td>${t.ga}</td>
+                <td>${t.gd > 0 ? '+' + t.gd : t.gd}</td>
+                <td class="poin">${t.pts}</td>
+            </tr>
+        `).join('');
+    }
+
+    function resetData() {
+        if (confirm("Yakin ingin menghapus semua skor dan mengembalikan nama tim ke awal?")) {
+            localStorage.removeItem('liga8_teams');
+            localStorage.removeItem('liga8_scores');
+            teams = [...DEFAULT_TEAMS];
+            scores = {};
+            renderTeamsInput();
+            renderMatches();
+            calculateStandings();
+        }
+    }
+
+    renderTeamsInput();
+    renderMatches();
+    calculateStandings();
+</script>
+
+</body>
+</html>
