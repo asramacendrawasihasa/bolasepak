@@ -136,7 +136,8 @@
 
     function generateSchedule() {
         const schedule = [];
-        const indices =;
+       const indices = Array.from({ length: 8 }, (_, i) => i);
+
         const totalRounds = 7;
 
         for (let round = 0; round < totalRounds; round++) {
