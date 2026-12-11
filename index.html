@@ -54,17 +54,7 @@
     </style>
 </head>
 
-
-
-
-
-
-
-
-
-
-
-<body>
+    <body>
 
 <div class="container">
     <header>
@@ -114,18 +104,7 @@
     </div>
 </div>
 
-
-
-
-
-
-
-
-
-
-
-
-<script>
+        <script>
     const DEFAULT_TEAMS = [
         "Garuda FC", "Elang United", "Macan Kemayoran", "Maung Bandung",
         "Bajul Ijo", "Singa Edan", "Juku Eja", "Mutiara Hitam"
@@ -136,8 +115,7 @@
 
     function generateSchedule() {
         const schedule = [];
-       const indices = Array.from({ length: 8 }, (_, i) => i);
-
+        const indices = Array.from({ length: 8 }, (_, i) => i);
         const totalRounds = 7;
 
         for (let round = 0; round < totalRounds; round++) {
@@ -201,17 +179,7 @@
         calculateStandings();
     }
 
-
-
-
-
-
-
-
-
-
-
-    function calculateStandings() {
+                function calculateStandings() {
         const stats = teams.map((name, idx) => ({
             id: idx, name, p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, gd: 0, pts: 0
         }));
